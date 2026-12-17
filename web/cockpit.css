@@ -1,0 +1,80 @@
+/* The live viewport has its own camera. Keep the terrain editor behind it intact. */
+#history{padding:9px 10px;color:var(--green);font-weight:600;white-space:nowrap}
+#scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;cursor:grab;touch-action:none;outline:none}
+#scene:active{cursor:grabbing}
+.flying :is(.tools,#map,#vehicles,.sceneHead,#scale,#notice,#pages,#config,#missionPanel>section:first-child,#clearPads){display:none!important}
+#sceneTools{position:absolute;inset:17px 19px auto;display:grid;grid-template-columns:1fr auto;align-items:start;gap:8px;pointer-events:none}
+.sceneCard,.cameraBar,.layersBar{display:flex;align-items:center;background:#fffffff2;box-shadow:0 2px 8px #18312d19,0 0 0 1px #163a3020;border-radius:9px}
+.sceneCard{padding:10px 14px;flex-direction:column;align-items:start;justify-self:start;gap:4px}
+.sceneCard span{font-size:12px;color:#46605d}
+.cameraBar,.layersBar{padding:4px;justify-self:end;pointer-events:auto;font-size:13px}
+.cameraBar button{width:32px;height:30px}
+#cycle{background:#e2f1eb;color:var(--green);font-weight:700}
+#sceneTools select{width:auto;margin:0;padding:4px 6px;border:0;background:transparent;color:var(--ink)}
+.layersBar{grid-column:2;padding:6px 10px;gap:6px;font-size:12px}
+.layersBar label{gap:4px;margin:0;font-size:inherit}
+.layersBar input{width:26px;height:16px;margin:0}
+.layersBar input:before{width:10px;height:10px}
+.layersBar input:checked:before{transform:translateX(10px)}
+#flightModes{margin:11px 0}
+#flightModes button{white-space:nowrap;padding:8px 2px;font-size:12px}
+#flightModes #atti[aria-pressed=true]{color:#a34813;background:#fff3dd}
+:is(.advanced,.material){margin-top:11px;border-top:1px dashed var(--line);font-size:12px}
+:is(.advanced,.material) summary{padding:10px 0 0;cursor:pointer;color:var(--green);font-weight:600}
+:is(.advanced,.material)>small{margin-top:8px}
+:is(.advanced,.material)>label{margin-top:12px}
+#flightActions{position:sticky;bottom:0;background:white;z-index:2;padding:5px 0 10px;box-shadow:0 -6px 8px #ffffffd6}
+#flightActions p{margin:4px 0 10px}
+#saveFlight{color:var(--green);font-weight:600;background:#eff7f4;padding:9px;width:100%;margin-top:9px}
+#saveFlight:hover{background:#dfefe9}
+#telemetry{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+#telemetry dl{font-size:12px;gap:10px 4px;white-space:nowrap}
+#telemetry dd{font-weight:600}
+@media(min-width:781px) and (max-height:960px){
+  #telemetry{margin-top:8px;padding-top:8px}
+  #telemetry dl{row-gap:5px;margin:6px 0}
+  .flying #flightActions p{margin:3px 0 5px}
+}
+#telemetry #piloting{color:var(--green);font-weight:600}
+#clearPads{margin:2px auto 16px}
+#missionPanel .controls{border-bottom:none;padding-bottom:5px}
+body:not(.flying) .controls>.actions,body:not(.flying) #sticks{display:none}
+#missionPanel .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#missionPanel .pair label{min-width:0}
+.flying #missionPanel{padding-top:6px}
+#recorder strong{font-variant-numeric:tabular-nums}
+#sceneTools .layersBar select:disabled{opacity:.5}
+@media (max-width:1050px){.head-actions{gap:8px}#sceneTools{inset:12px 12px auto}#flightBadge{max-width:96%}}
+@media (max-width:780px){#history{font-size:12px;padding:7px 4px}#history i{display:none}header{padding:0 8px}.head-actions{gap:4px}#flightActions{position:static}.sceneCard{font-size:12px;padding:7px 8px}.sceneCard span{font-size:10px}.cameraBar{font-size:12px}#sceneTools{inset:8px 8px auto;gap:5px;grid-template-columns:minmax(0,1fr) auto}.cameraBar button{width:24px}.layersBar{grid-column:1/-1;padding:3px 8px}#flightBadge{left:50%;transform:translateX(-50%);white-space:normal;width:max-content;text-align:center}#player{gap:4px}#player button{padding:5px 6px}#player #seek{order:1;flex-basis:100%}#readouts strong{font-size:14px}.flying #operation{white-space:normal}.flying footer{height:auto;min-height:32px}#telemetry dl{grid-template-columns:auto 1fr auto 1fr}#telemetry dd{text-align:right;margin-right:8px}}
+@media (max-width:480px){.brand svg{display:none}h1{font-size:13px;letter-spacing:0}.sceneCard span{max-width:122px}#telemetry dl{grid-template-columns:1fr auto}#position{font-size:11px}}
+.sceneCard{flex-direction:row;align-items:center;gap:9px;padding:5px 8px 5px 13px}
+.sceneCard span{display:block;margin-top:5px}
+#compass{width:51px;height:51px;flex-shrink:0}
+@media(max-width:620px){#compass{display:none}.sceneCard{padding:7px 9px}}
+#envPreview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.flying #envPreview,body:not(.flying) .onlyFlight{display:none}
+#aircraft{margin:0 0 4px;font-size:12px;padding:8px 5px}
+#aircraftNote,#environmentFields small,#obstacleNote,#obstacleStatus{display:block;color:var(--dim);line-height:1.55;font-size:12px;margin:8px 0}
+#environmentFields h2 small{margin:0 0 0 auto;font-weight:400}
+#environmentFields .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#environmentFields .pair label{min-width:0}
+#environmentFields summary{cursor:pointer;color:var(--green);font-size:12px;margin-top:12px}
+#editorLayers .layersBar{display:flex;flex-wrap:wrap;justify-content:space-between;box-shadow:none;padding:0;width:100%;background:none;gap:7px}
+#editorLayers .layersBar select{width:auto;padding:5px;font-size:12px;margin:0}
+#editorLayers #layerDetail{flex-basis:100%}
+#editorLayers #layerDetail>summary{display:none}
+#layerDetail summary{cursor:pointer;color:var(--green);list-style:none;padding:3px 4px}
+#layerMenu{display:grid;gap:10px;font-size:12px}
+#sceneTools #layerMenu{position:absolute;right:0;top:calc(100% + 6px);padding:14px;width:232px;background:#fffffff7;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 12px #163a3020}
+#layerMenu input[type=range]{width:100%;padding:0;height:14px;margin:0}
+#layerMenu label input{margin-left:auto}
+#layerMenu small{font-size:11px;color:var(--dim);margin:0}
+#levelChecks{display:flex;gap:5px;margin-top:7px}
+#levelChecks button{font:inherit;flex:1;padding:5px;background:#edf2f0;border:1px solid transparent}
+#levelChecks button[aria-pressed=true]{color:white;background:var(--green)}
+#obstacleStatus:not(:empty),#obstacleNote:not(:empty){color:#964813}
+#editorLayers #layerMenu{margin-top:5px}
+#sceneTools .layersBar{flex-wrap:wrap;max-width:100%}
+@media(max-width:780px){#sceneTools .layersBar{font-size:11px;gap:3px}#sceneTools .layersBar select{padding-inline:1px}}
+
+#environmentFields .layerHeading{font-size:12px;margin:12px 0 2px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink)}#environmentFields .layerHeading:first-of-type{border:0;padding-top:0}

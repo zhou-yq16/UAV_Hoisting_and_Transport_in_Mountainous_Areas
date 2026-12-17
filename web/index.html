@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山域 · 无人机吊运仿真平台</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/mission.css"><link rel="stylesheet" href="/controls.css"><link rel="stylesheet" href="/cockpit.css"><link rel="icon" href="data:,"></head>
+<body>
+<header><div class="brand"><h1>山区无人机吊运仿真平台</h1></div>
+<div class="head-actions"><span id="status" role="status">准备地形数据</span><button id="history"><i data-icon="history"></i>历史记录</button></div></header>
+<main><aside>
+<nav class="segmented" id="pages"><button id="environment" aria-pressed="true"><i data-icon="layers"></i>环境建模</button><button id="mission" aria-pressed="false"><i data-icon="cube"></i>吊运仿真</button></nav>
+<div id="envPanel">
+<section><h2>研究区域<button id="openAtlas"><i data-icon="map"></i>全域选区</button></h2>
+<button id="miniMap" aria-label="打开祁连山全域地图"><canvas></canvas><span>祁连山 · 全域</span></button>
+<div class="tiles" id="presets"></div>
+<select id="synthetic" aria-label="合成测试面"><option value="" disabled selected>合成测试地形</option><option value="flat">平地</option><option value="slope">斜坡</option><option value="valley">谷地</option><option value="ridge">突脊</option></select>
+</section>
+<section><h2>地形参数</h2>
+<dl><dt>覆盖范围</dt><dd id="extent">—</dd><dt>网格间距</dt><dd id="spacing">—</dd><dt>高程范围</dt><dd id="range">—</dd><dt>相对高差</dt><dd id="relief">—</dd></dl></section>
+<details class="advanced"><summary>显示设置</summary>
+<label for="exag" hidden>垂直比例<output id="factor">1.0×</output></label><input id="exag" type="range" min="0.5" max="5" step="0.1" value="1" hidden>
+<label>等高线 <small id="interval"></small><input type="checkbox" role="switch" id="contours" checked></label>
+<label>地形剖面<input type="checkbox" role="switch" id="showProfile" checked></label>
+</details>
+<section id="environmentFields"><h2>风场与植被<small>合成环境</small></h2>
+<div id="editorLayers"></div>
+<div id="windInputs"></div>
+<h3 class="layerHeading">风场</h3><label>预览时刻<output id="previewTimeLabel">0 s</output></label><input id="previewTime" aria-label="预览时刻" type="range" min="0" max="120" step="1" value="0">
+<h3 class="layerHeading">植被</h3><label>植被碰撞<input id="forestCollision" type="checkbox"></label>
+<div class="pair"><label>植被种子<input id="forestSeed" type="number" min="0" max="2147483647" step="1" value="73"></label><label>林地密度<input id="forestDensity" type="number" min="0.25" max="2" step="0.05" value="1"></label></div>
+<small id="envHint" role="status"></small>
+</section>
+<div class="foot"><button id="source"><i data-icon="info"></i> 数据与坐标说明</button></div>
+</div>
+<div id="missionPanel" hidden>
+<section><h2>起降场地<button class="textBtn" id="training" title="加载 S2 默认场地并重置机型、载荷、风场、植被与吊索参数">S2 练习场</button></h2>
+<div class="padRow"><button id="goA" title="定位起点"><b>A</b><span>未设起点</span></button><button id="removeA" aria-label="删除起点"><i data-icon="close"></i></button></div>
+<div class="padRow"><button id="goB" title="定位终点"><b>B</b><span>未设终点</span></button><button id="removeB" aria-label="删除终点"><i data-icon="close"></i></button></div>
+<small id="padInfo">在地形上采样后，设为起点或终点。</small></section>
+<section id="config"><h2>吊运工况<small>预挂载</small></h2>
+<select id="aircraft" aria-label="机型与配置"></select><small id="aircraftNote"></small>
+<div class="segmented"><button id="box" aria-pressed="true">箱型</button><button id="beam" aria-pressed="false">长条型</button></div>
+<div class="pair"><label>载荷质量 / kg<input id="mass" required type="number" step="any" value="20"></label><label>主索长度 / m<input id="length" required type="number" step="any" value="6"></label></div>
+<div class="pair"><label>10 m 风速 / m/s<input id="wind" required type="number" min="0" max="12" step="any" value="0"></label><label>风吹向<select id="windTo"><option value="E">东 →</option><option value="NE">东北 ↗</option><option value="N">北 ↑</option><option value="NW">西北 ↖</option><option value="W">西 ←</option><option value="SW">西南 ↙</option><option value="S">南 ↓</option><option value="SE">东南 ↘</option></select></label></div>
+<small id="weight"></small>
+<details class="advanced"><summary>山区风场与柔性索</summary>
+<label>地形风修正<input id="terrainWind" type="checkbox" checked></label>
+<div class="pair"><label>扰动强度<input id="gust" type="number" min="0" max="1" step="0.01" value="0.12"></label><label>切变指数<input id="shear" type="number" min="0" max="0.5" step="0.01" value="0.2"></label></div>
+<div class="pair"><label>当地气温 / °C<input id="temperatureC" type="number" min="-80" max="60" step="any" placeholder="随海拔变化"></label><label>海平面气压 / Pa<input id="seaLevelPressurePa" type="number" min="80000" max="115000" step="any" value="101325"></label></div>
+<div class="pair"><label>随机种子<input id="seed" type="number" min="0" max="2147483647" step="1" value="42"></label><label>索段数<input id="segments" type="number" min="2" max="16" step="1" value="8"></label></div>
+<div class="pair"><label>轴向刚度 EA / N<input id="EA" type="number" min="1000" max="1000000" step="any" value="100000"></label><label>阻尼 / N·s/m<input id="damping" type="number" min="0" max="10000" step="any" value="100"></label></div>
+<div class="pair"><label>机体吊点右偏 / m<input id="offset" type="number" min="-0.2" max="0.2" step="any" value="0"></label><label>货物挂点右偏 / m<input id="loadOffset" type="number" min="-0.2" max="0.2" step="any" value="0"></label></div>
+<small>参数化合成风，风向按吹往方向。负偏移表示向左。</small></details>
+<details class="material"><summary>吊带、扭转与断裂试验</summary>
+<label id="bridleRow">长梁双分支吊带<input id="bridle" type="checkbox" checked></label>
+<label>自由转钩<input id="swivel" type="checkbox" checked></label>
+<div id="torsion" class="pair" hidden><label>抗扭 / N·m/rad<input id="twistK" type="number" min="0" max="100" step="any" value="0.35"></label><label>阻尼 / N·m·s/rad<input id="twistDamping" type="number" min="0" max="10" step="any" value="0.025"></label></div>
+<div class="pair"><label>主索断力 / N<input id="breakForce" type="number" min="0" step="any" value="0"></label><label id="branchBreakRow">吊带断力 / N<input id="branchBreakForce" type="number" min="0" step="any" value="0"></label></div>
+<div class="pair"><label>持续超限 / s<input id="breakDelay" type="number" min="0" max="10" step="any" value="0.02"></label></div>
+<small>断力填 0 关闭该项。数值仅供模拟试验，需另行标定。</small></details>
+<small id="obstacleNote"></small></section>
+<section class="controls"><h2>飞行操控<button id="help" class="textBtn">操作说明</button></h2>
+<div id="pilotSettings"></div>
+<div id="flightModes" class="segmented"><button id="gps" aria-pressed="true" title="松杆刹停定点">1 定位 GPS</button><button id="atti" aria-pressed="false" title="回平后允许漂移">2 姿态 ATTI</button></div>
+<div id="sticks"></div>
+<div class="actions"><button id="release">G 脱钩</button></div>
+<div id="telemetry" hidden><h2>实时状态<small id="piloting"></small></h2>
+<dl><dt>航向</dt><dd id="heading">—</dd><dt>横滚 / 俯仰</dt><dd id="tilt">—</dd><dt>载荷倾角</dt><dd id="inclination">—</dd><dt>总推力</dt><dd id="thrust">—</dd><dt>索下端张力</dt><dd id="bottomForce">—</dd><dt>机位风速</dt><dd id="localWind">—</dd><dt>吹向 / 垂直风</dt><dd id="windDirection">—</dd><dt>空气密度</dt><dd id="density">—</dd>
+<dt>摆速</dt><dd id="swingRate">—</dd><dt>索接触</dt><dd id="contacts">—</dd><dt>扭角 / 扭矩</dt><dd id="twist">—</dd><dt>左右吊带 / N</dt><dd id="branchLoads">—</dd></dl><small id="obstacleStatus"></small></div>
+</section><div id="flightActions"><div class="pair" id="taskSettings">
+<label>任务方式<select id="taskType"><option value="manual">手动吊运</option><option value="auto">自动吊运</option></select></label>
+<label id="cruiseRiseRow" hidden title="偏好离地高度；规划器会随地形和净空调整，120 m 为硬 AGL 上限">偏好离地高度 / m<input id="cruiseRise" type="number" min="5" max="120" step="1" value="60" required></label>
+<label>最大上升速度 / m/s<input id="climbSpeed" type="number" min="0.2" max="10" step="0.1" value="3" required></label>
+<label>最大下降速度 / m/s<input id="descentSpeed" type="number" min="0.2" max="10" step="0.1" value="3" required></label>
+</div><p id="taskNote" role="status"></p><button class="primary" id="fly">开始仿真</button><button id="restart" class="resetFlight">重置飞行</button>
+<button id="saveFlight" hidden>保存本次记录</button></div>
+<button class="textBtn" id="clearPads">清除场地并恢复原地形</button>
+</div></aside>
+<div class="workspace">
+<div id="stage">
+<div class="sceneHead"><div><h2 id="location">祁连山</h2><span id="dataset">WGS 84 · DEM</span></div>
+<div id="modes"><button id="routeView" hidden>全程</button><button class="active" id="orbit"><i data-icon="cube"></i>三维</button><button id="top"><i data-icon="map"></i>俯视</button></div></div>
+<canvas id="scene" hidden tabindex="0" aria-label="吊运实景，拖动环绕，滚轮缩放，双击复位"></canvas>
+<div id="sceneTools" hidden>
+<div class="sceneCard"><div><b id="sceneName"></b><span id="sceneDetail"></span></div>
+<svg id="compass" viewBox="0 0 52 52" aria-label="机头方向和从载荷至 B 的方位，正北朝上"><circle cx="26" cy="26" r="17" fill="#e4f1eb" stroke="#b2cbc2"/><text x="26" y="8" text-anchor="middle" fill="#476760" font-size="9">N</text><path d="M9 26H43 M26 9V43" fill="none" stroke="#b2cbc2"/><path id="nose" fill="#126659" d="M26 13L33 35L26 30L19 35Z"/><g id="targetBearing"><circle cx="26" cy="9" r="7" fill="#bc530d" stroke="#fff"/><text x="26" y="12" text-anchor="middle" fill="white" font-size="9">B</text></g></svg></div>
+<div class="cameraBar"><button id="cycle" title="切换视角 V">V</button><select id="camera" aria-label="飞行视角"><option value="chase">机尾追踪</option><option value="orbit">环绕跟随</option><option value="fpv">第一人称</option><option value="top">机头朝上俯视</option><option value="north">正北俯视</option><option value="cargo">吊物跟随</option><option value="route">全程</option></select><button id="homeView" aria-label="复位飞行视角"><i data-icon="reset"></i></button></div>
+<div class="layersBar" id="layerTools"><label><input id="arrows" type="checkbox" checked>风矢量</label><select id="layer" aria-label="风矢量离地高度"><option value="5">5 m</option><option value="10" selected>10 m</option><option value="30">30 m</option><option value="60">60 m</option><option value="multi">多层</option></select><label><input id="trees" type="checkbox">植被</label>
+<details id="layerDetail"><summary>图层</summary><div id="layerMenu">
+<div id="levelGroup" hidden><span>离地高度 / m</span><div id="levelChecks"></div></div>
+<label>箭头密度<output id="densityLabel">1×</output></label><input id="arrowDensity" aria-label="箭头密度" type="range" min="0.5" max="2" step="0.1" value="1">
+<label class="onlyFlight">飞行轨迹<input id="trail" type="checkbox" checked></label><label class="onlyFlight" id="referenceLabel" hidden>自动实飞参考<input id="referenceEnabled" type="checkbox" disabled></label><select class="onlyFlight" id="referenceFlight" aria-label="历史实飞参考" disabled hidden><option value="">选择已完成自动任务</option></select><button class="onlyFlight" id="referenceRefresh" type="button" hidden>刷新匹配记录</button><button class="onlyFlight" id="referenceClear" type="button" hidden>清除参考线</button><label class="onlyFlight">索节点调试<input id="debugNodes" type="checkbox"></label>
+<small>蓝色 ≤ 8 m/s，橙色 &gt; 8 m/s</small></div></details></div>
+</div>
+<canvas id="map" tabindex="0" aria-label="三维地形，拖动旋转、滚轮缩放、单击采样，方向键旋转"></canvas>
+<canvas id="envPreview" aria-hidden="true"></canvas>
+<canvas id="vehicles" aria-hidden="true"></canvas>
+<div id="flightBadge" hidden><b id="phase"></b><span id="elapsed"></span><span id="lineState"></span><span id="guidance"></span></div>
+<div id="marker" hidden><span></span><b></b></div>
+<div class="tools"><button id="north" title="正北朝上" aria-label="正北朝上"><small>N</small><svg viewBox="0 0 28 28" width="24" height="24"><path d="M14 1 21 24 14 19Z" fill="#b44c39"/><path d="M14 1 7 24 14 19Z" fill="#e07753"/></svg></button>
+<div><button id="plus" title="放大" aria-label="放大"><i data-icon="plus"></i></button><button id="minus" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button></div>
+<button id="reset" title="复位视角" aria-label="复位视角"><i data-icon="reset"></i></button></div>
+<div id="legend"><div id="ramp"></div><div><span id="min"></span><span id="max"></span></div></div>
+<div id="scale"><span></span></div>
+<div id="notice" role="alert" hidden></div></div>
+<div id="dock">
+<div class="inspect"><h2><i data-icon="pin"></i>采样点</h2><button id="center">回到中心</button>
+<dl><dt>经纬度</dt><dd id="geo">—</dd><dt>高程</dt><dd id="height">—</dd><dt>坡度</dt><dd id="slope">—</dd></dl></div>
+<div id="profile"><h2>东西向高程剖面 <small>m</small><span id="profileWindLegend" title="各行按绝对海拔取样。箭头投影到东西竖直剖面，⊗ 朝北，⊙ 朝南。"></span></h2><canvas id="chart" aria-label="东西向剖面图，点击选择位置"></canvas></div>
+<div id="site"><h2>起降场地<button id="siteDetail" aria-label="整平与接触说明"><i data-icon="info"></i></button></h2>
+<div class="actions"><button id="setA">设为起点</button><button id="setB">设为终点</button></div>
+<div id="siteStatus">模拟整平</div><small id="siteGap">30 × 30 m 水平场地</small></div>
+</div>
+<div id="recorder" hidden>
+<div id="readouts"><div>机体离地 <strong id="agl">—</strong></div><div>货底净空 <strong id="clearance">—</strong></div><div>速度 <strong id="speed">—</strong></div><div>索上端张力 <strong id="tension">—</strong></div><div>摆角 <strong id="swing">—</strong></div><div>距 B 水平距离 <strong id="distance">—</strong></div></div>
+<div id="player"><button id="playback">回放</button><button id="prev" aria-label="上一帧">◀</button><button id="next" aria-label="下一帧">▶</button><select id="rate" aria-label="回放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><input id="seek" type="range" aria-label="回放时间" min="0" max="0" value="0" step="any"><span id="duration"></span><button id="live">返回现场</button></div>
+
+<div class="peakRow"><button id="openAnalysis">曲线分析</button><span>定位峰值</span><button id="maxForce">张力 —</button><button id="maxBottom">下端 —</button><button id="maxSwing">摆角 —</button><select id="events" aria-label="事件跳转"><option>任务事件</option></select><span id="position"></span></div></div>
+<footer><span id="operation">拖动旋转　右键平移　滚轮缩放　单击采样</span><span id="xy"></span></footer>
+</div></main>
+<dialog id="dialog"><div class="modalHead"><h2 id="title"></h2><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div><div id="contents"></div></dialog>
+<dialog id="analysisDialog" aria-labelledby="analysisTitle"><div class="modalHead"><h2 id="analysisTitle">飞行曲线分析</h2><button id="closeAnalysis" aria-label="关闭分析">关闭</button></div><canvas id="seriesChart" aria-label="张力、摆角与机体离地高度曲线，点击定位回放时刻" title="点击曲线定位回放时刻"></canvas></dialog>
+<dialog id="atlas" aria-labelledby="atlasTitle">
+<div class="modalHead"><h2 id="atlasTitle"><i data-icon="map"></i>祁连山全域选区</h2><button id="atlasClose" aria-label="关闭选区"><i data-icon="close"></i></button></div>
+<div class="atlasLayout">
+<div id="mapPane"><div class="atlasTools">
+<div class="segmented"><button id="panMode" aria-pressed="true">平移</button><button id="boxMode" aria-pressed="false">框选</button></div>
+<button id="zoomTo">定位选区</button><button id="fitMap">全域</button>
+</div>
+<canvas id="overview" aria-label="二维选区地图，点按定位、拖动平移、滚轮缩放"></canvas>
+<div id="atlasZoom"><button id="zoomIn" aria-label="放大地图"><i data-icon="plus"></i></button><button id="zoomOut" aria-label="缩小地图"><i data-icon="minus"></i></button></div>
+<span id="mapCoords"></span><span id="mapState" role="status"></span></div>
+<div id="boundsPanel"><h2>典型地形</h2><div class="tiles" id="atlasPresets"></div>
+<h2>经纬度范围 <small>WGS 84</small></h2>
+<div id="boundsFields"><label>西界 °E<input id="west" type="number" step="any" required></label><label>东界 °E<input id="east" type="number" step="any" required></label>
+<label>南界 °N<input id="south" type="number" step="any" required></label><label>北界 °N<input id="northBound" type="number" step="any" required></label></div>
+<div class="sizeRow"><span id="dimensions"></span><button id="shrink" aria-label="缩小选区"><i data-icon="minus"></i></button><button id="grow" aria-label="扩大选区"><i data-icon="plus"></i></button></div>
+<small>宽、高各 0.6–12 km。点按地图设中心，拖动橙框移动选区。滚轮缩放地图，按住 Shift 滚动调整选区。</small>
+<p id="atlasError" role="alert"></p><button class="primary" id="applyArea">载入三维地形</button></div>
+</div></dialog>
+<script type="module" src="/app.mjs"></script></body></html>

@@ -1,0 +1,21 @@
+# Local datasets and optional reference material.
+/参考代码/
+/祁连山*/
+/*.docx
+/docs/assessment/
+*.tif
+*.ovr
+*.rar
+*.tfw
+
+# Generated and machine-specific files.
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+node_modules/
+dist/
+*.log
+.local/
+.vscode/
+*.tmp
