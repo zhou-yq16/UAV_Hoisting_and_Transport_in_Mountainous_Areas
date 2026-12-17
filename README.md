@@ -6,6 +6,20 @@
 
 > 本项目不是实际飞行规划或安全放行工具。仿真结果不能代替现场勘察、索具设计、作业风险评估或飞行许可。
 
+## 平台效果 / Screenshots
+
+### 无人机、吊索与载荷三维建模 / Aircraft, cable, and payload in 3D
+
+![无人机、吊索与载荷三维建模：山区吊运仿真中的无人机、吊索和悬吊载荷](<docs/无人机-吊索-载荷三维建模.png>)
+
+### 自定义起降场地 / Custom terrain and landing sites
+
+![自定义起降场地：祁连山区三维地形、A/B 临时整平场地和地形剖面](<docs/自定义起降场地.png>)
+
+### 航线规划与吊运仿真（自动与手动） / Route planning and hoisting simulation (autonomous and manual)
+
+![航线规划与吊运仿真：三维场景中对比自动规划路线与实际飞行轨迹](<docs/航线规划与吊运仿真[自动+手动].png>)
+
 ## 中文使用说明
 
 ### 环境要求
